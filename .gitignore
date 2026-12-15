@@ -5,6 +5,8 @@
 *.jpeg
 *.png
 *.webp
+!/assets/riviera.webp
+!/assets/outline.webp
 *.heic
 *.pdf
 *.zip
