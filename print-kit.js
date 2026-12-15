@@ -95,28 +95,46 @@ function faceGuidePdf(p) {
   return pagesPdf(210*pointsPerMm,297*pointsPerMm,pages);
 }
 
+function paintRows(p) {
+  return p.palette.map((rgb,i) => ({
+    rgb,
+    hex: '#'+rgb.map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase(),
+    area: (p.counts[i]*p.mmX*p.mmY/100).toFixed(1)
+  }));
+}
+
+function paintRequest(p,target) {
+  const brief = target === 'ai'
+    ? 'Ask me for my location and budget first. Find nearby or online art suppliers that deliver here. Match each number to the closest artist acrylic. Give brand, colour code, pack size, price and a product link where verified. Flag uncertain matches and unverified stock. Group numbers that can share a tube.'
+    : 'Hi! Can you match these colours with artist acrylics you stock or mix? Please quote the smallest suitable sizes, price and pickup or delivery options. Label each paint with its number and flag any approximate matches.';
+  const rows = paintRows(p).map(({rgb,hex,area},i) =>
+    `${i+1}. ${hex} | sRGB ${rgb.join(', ')} | ${area} cm²`);
+  return [brief, '', `Painting size: ${p.pageW} x ${p.pageH} mm`,
+    'Each area is the surface to cover in one coat. Colours are digital targets.', ...rows].join('\n');
+}
+
 function paintSheet(p) {
   const mm = pointsPerMm, height = 297*mm;
   let ink = pdfText(40,height-54,24,'Paint colours');
   ink += pdfText(40,height-81,11,`Canvas ${p.pageW/10} x ${p.pageH/10} cm   /   ${p.palette.length} colours   /   ${p.regions.length} regions`);
-  ink += pdfText(40,height-105,10,'Match these sRGB targets in your paint range. Check a dried swatch on primed canvas.');
-  ink += pdfText(40,height-120,10,'Area is the painted surface for each colour. Record the paint code or mix in the last column.');
+  ink += pdfText(40,height-103,10,'Take this sheet to an art supply shop. Ask for the closest artist acrylics in small tubes or pots.');
+  ink += pdfText(40,height-118,10,'Use the sRGB values as targets. Printed swatches can vary. Check a dried sample on your painting surface.');
+  ink += pdfText(40,height-133,10,'Area shows coverage for one coat. Write down each paint code or mix and number the pots to match.');
   const columns = [40,94,187,274,362,432];
   ['No.','Swatch','sRGB','HEX','Area (cm2)','Paint code / mix'].forEach((s,i) => {
     ink += pdfText(columns[i],height-159,10,s);
   });
-  p.palette.forEach((rgb,i) => {
+  paintRows(p).forEach(({rgb,hex,area},i) => {
     const spacing = Math.min(38, (height-228)/Math.max(1,p.palette.length-1));
     const y = height-193-i*spacing;
-    const hex = '#'+rgb.map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase();
     ink += pdfText(columns[0],y,12,i+1);
     ink += `q ${rgb.map(v => fixed(v/255)).join(' ')} rg .8 G .4 w 94 ${fixed(y-5)} 57 20 re B Q\n`;
     ink += pdfText(columns[2],y,10,rgb.join(', '));
     ink += pdfText(columns[3],y,10,hex);
-    ink += pdfText(columns[4],y,10,(p.counts[i]*p.mmX*p.mmY/100).toFixed(1));
+    ink += pdfText(columns[4],y,10,area);
     ink += `.80 G .45 w 432 ${fixed(y-4)} m 555 ${fixed(y-4)} l S\n`;
   });
   return singlePagePdf(210*mm,height,ink);
 }
 
-if (typeof module !== 'undefined') module.exports = {canvasPdf,paintSheet};
+if (typeof module !== 'undefined') module.exports = {canvasPdf,paintSheet,paintRequest};

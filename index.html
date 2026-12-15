@@ -89,6 +89,16 @@
   </nav>
   <small>Print the numbered PDF at actual size. The paint sheet and guides fit A4.</small>
   <button id="edit" class="secondary" type="button" hidden>Adjust crop</button>
+  <section class="shopping">
+   <h3>Where to buy paint</h3>
+   <p>Take the paint sheet to a local art supply shop. Ask for the closest artist acrylics in small tubes or pots. Label each one with its number.</p>
+   <a href="https://www.google.com/maps/search/?api=1&amp;query=art+supply+stores+near+me" target="_blank" rel="noreferrer">Find nearby shops ↗</a>
+   <button id="shop" class="secondary" type="button">Copy shop request</button>
+   <button id="ai" class="secondary" type="button">Copy AI prompt</button>
+   <small>Both include the numbered colours and areas. Paste the prompt into an AI chat to look for local prices and delivery.</small>
+   <small id="copyStatus" role="status"></small>
+   <textarea id="manualCopy" aria-label="Paint request to copy" rows="7" readonly hidden></textarea>
+  </section>
  </figure>
 </main>
 <script src="painting.js"></script>

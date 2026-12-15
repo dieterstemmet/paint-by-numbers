@@ -80,6 +80,13 @@ h2 {font-size:clamp(32px,3vw,46px);line-height:1.15;letter-spacing:-.045em;margi
 #result figcaption {overflow-wrap:anywhere;margin:14px 0}
 #result nav {display:flex;gap:8px;flex-wrap:wrap}
 #edit {margin-top:16px}
+.shopping {border-top:1px solid var(--line);padding-top:20px;margin-top:24px}
+.shopping h3 {font:normal 28px Georgia,serif;letter-spacing:-.03em;margin:0 0 8px}
+.shopping p {max-width:60ch;margin-bottom:12px}
+.shopping :is(a,button) {display:inline-block;line-height:1.5;margin:4px 4px 0 0}
+#copyStatus {color:var(--blue);font-weight:600}
+#copyStatus:empty {display:none}
+#manualCopy {width:100%;margin-top:8px;font:inherit;padding:10px}
 dialog {width:min(92%,480px);background:var(--paper);border:0;border-radius:16px;padding:34px;color:inherit}
 dialog::backdrop {background:#14243988}
 dialog button {float:right;font-size:26px}

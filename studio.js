@@ -55,7 +55,31 @@ async function referencePng(p) {
   },'image/png'));
 }
 
+function setupShopping(p) {
+  const status=byId('copyStatus'), field=byId('manualCopy');
+  status.textContent='';
+  field.hidden=true;
+  field.value='';
+  for (const id of ['shop','ai']) {
+    const message=paintRequest(p,id);
+    byId(id).onclick=async () => {
+      field.hidden=true;
+      field.value=message;
+      try {
+        await navigator.clipboard.writeText(message);
+        if(field.value===message) status.textContent=id==='shop' ? 'Shop request copied.' : 'AI prompt copied.';
+      } catch {
+        if(field.value!==message) return;
+        status.textContent='Select and copy the text below.';
+        field.hidden=false;
+        field.select();
+      }
+    };
+  }
+}
+
 function displayKit(p,name,blobs) {
+  setupShopping(p);
   const old = downloadUrls;
   downloadUrls = blobs.map(b => URL.createObjectURL(b));
   const files = [['outline','canvas.pdf'],['colours','paints.pdf'],['picture','reference.png']];
