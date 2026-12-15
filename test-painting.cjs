@@ -17,6 +17,9 @@ test('shop and AI requests use the numbered paints and omit photo details', asyn
   }
   assert.match(pdf,/#0114FF/);
   assert.match(pdf,/artist acrylics/);
+  const instructions=Array.from(pdf.matchAll(/40 ([\d.]+) Tm \((?:Take this|Use the sRGB|Area shows)/g),m=>Number(m[1]));
+  assert.equal(instructions.length,3);
+  assert.ok(instructions.every(y=>y>690 && y<750));
 });
 
 function sample(width, height, pixel) {
