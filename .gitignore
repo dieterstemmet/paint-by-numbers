@@ -1,0 +1,19 @@
+# Local photos, trial exports and the original Python experiment
+/trial/
+/generator.py
+*.jpg
+*.jpeg
+*.png
+*.webp
+!/assets/riviera.webp
+!/assets/outline.webp
+*.heic
+*.pdf
+*.zip
+venv/
+.venv/
+__pycache__/
+.env*
+.metrics/
+target/
+node_modules/

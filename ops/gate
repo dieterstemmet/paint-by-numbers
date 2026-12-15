@@ -1,0 +1,1 @@
+node --test test-framing.cjs test-painting.cjs

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=contain">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Paint by numbers</title>
+<link rel="stylesheet" href="studio.css">
+<header>
+ <div class="bar">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Paint by Numbers</div>
+  <div class="links">
+   <button type="button" onclick="document.getElementById('help').showModal()">How it works</button>
+   <a href="https://github.com/dieterstemmet/paint-by-numbers" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&#8599;</span></a>
+  </div>
+ </div>
+</header>
+<dialog id="help" aria-labelledby="helpTitle">
+ <form method="dialog"><button aria-label="Close">&times;</button></form>
+ <h2 id="helpTitle">How it works</h2>
+ <ol>
+  <li><strong>Choose a photo.</strong> Start with a clear subject. For portraits, make the faces large enough to paint.</li>
+  <li><strong>Frame the picture.</strong> Choose a print size. Drag the corners of the grid to crop, then move it over the area you want to keep.</li>
+  <li><strong>Print and paint.</strong> Print the numbered PDF at actual size. Use the paint sheet to match each number to a colour and the reference to see the finished picture.</li>
+ </ol>
+</dialog>
+<main>
+ <section class="settings">
+  <div class="intro">
+   <h1>Your photo,<br><em>ready to paint.</em></h1>
+   <p>Print a numbered canvas and a colour guide from any photo.</p>
+  </div>
+  <form id="form">
+   <label class="upload">
+    <span class="up" aria-hidden="true">&uarr;</span>
+    <span class="choose">Choose a photo</span><span class="change">Change photo</span>
+    <input id="photo" type="file" accept="image/*" required>
+   </label>
+   <small class="privacy">Your photo stays on this device.</small>
+   <div class="options">
+   <label for="size">Paper or canvas size</label>
+   <select id="size">
+    <optgroup label="Paper">
+     <option value="148,210">A5 · 148 × 210 mm</option><option value="210,297" selected>A4 · 210 × 297 mm</option>
+     <option value="297,420">A3 · 297 × 420 mm</option><option value="420,594">A2 · 420 × 594 mm</option>
+    </optgroup>
+    <optgroup label="Canvas"><option value="200,300">20 × 30 cm</option><option value="300,400">30 × 40 cm</option><option value="400,500">40 × 50 cm</option></optgroup>
+   </select>
+   <label for="orientation">Orientation</label>
+   <select id="orientation"><option value="auto">Match photo</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+   </div>
+  </form>
+  <p id="status" role="status"></p>
+ </section>
+ <figure class="example">
+  <div class="sheet">
+   <div class="comparison">
+    <img src="assets/riviera.webp" alt="Seaside village with sailboats and red poppies">
+    <img class="linework" src="assets/outline.webp" alt="Numbered outline of the same scene">
+    <span class="divider" aria-hidden="true"><span>&lsaquo; &rsaquo;</span></span>
+    <input aria-label="Reveal painted sample" type="range" min="0" max="100" value="62"
+      oninput="this.parentElement.style.setProperty('--split',this.value+'%')">
+   </div>
+  </div>
+  <figcaption>Drag to compare the painting and outline</figcaption>
+ </figure>
+ <section id="editor" hidden>
+  <h2>Frame your painting</h2>
+  <div class="mat"><div id="stage">
+   <div id="sourcePhoto"></div>
+   <div id="frame" tabindex="0" role="group" aria-label="Crop frame" aria-describedby="frameHint">
+    <span class="handle" data-corner="nw"></span><span class="handle" data-corner="ne"></span>
+    <span class="handle" data-corner="sw"></span><span class="handle" data-corner="se"></span>
+   </div>
+  </div></div>
+  <small id="frameHint">Drag a corner to crop. Move the grid by dragging or using the arrow keys.</small>
+  <div class="zoom"><label for="zoom">Zoom</label><input id="zoom" form="form" type="range" min="1" max="8" step="0.01" value="1">
+   <button id="fit" class="secondary" type="button" form="form">Fit whole photo</button></div>
+  <button id="generate" type="submit" form="form">Make painting</button>
+ </section>
+ <figure id="result" hidden>
+  <h2>Your painting</h2>
+  <div class="paper"><img id="reference" alt="Finished painting preview"></div>
+  <figcaption id="caption"></figcaption>
+  <nav aria-label="Painting downloads">
+   <a id="outline" download>Numbered canvas</a>
+   <a id="colours" download>Paint sheet</a>
+   <a id="picture" download>Colour reference</a>
+   <a id="faces" hidden download>Enlarged face guide</a>
+  </nav>
+  <small>Print the numbered PDF at actual size. The paint sheet and guides fit A4.</small>
+  <button id="edit" class="secondary" type="button" hidden>Adjust crop</button>
+  <section class="shopping">
+   <h3>Where to buy paint</h3>
+   <p>Take the paint sheet to a local art supply shop. Ask for the closest artist acrylics in small tubes or pots. Label each one with its number.</p>
+   <a href="https://www.google.com/maps/search/?api=1&amp;query=art+supply+stores+near+me" target="_blank" rel="noreferrer">Find nearby shops ↗</a>
+   <button id="shop" class="secondary" type="button">Copy shop request</button>
+   <button id="ai" class="secondary" type="button">Copy AI prompt</button>
+   <small>Both include the numbered colours and areas. Paste the prompt into an AI chat to look for local prices and delivery.</small>
+   <small id="copyStatus" role="status"></small>
+   <textarea id="manualCopy" aria-label="Paint request to copy" rows="7" readonly hidden></textarea>
+  </section>
+ </figure>
+</main>
+<script src="painting.js"></script>
+<script src="vendor/pico/pico.js"></script>
+<script src="vendor/pico/facefinder.js"></script>
+<script src="print-kit.js"></script>
+<script src="framing.js"></script>
+<script src="crop-editor.js"></script>
+<script src="studio.js"></script>
+</html>
