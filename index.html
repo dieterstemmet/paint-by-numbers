@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paint by numbers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#27372f;font:16px/1.5 "Segoe UI",sans-serif}
+main{max-width:1050px;margin:6vh auto;padding:0 28px;display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:6vw}
+h1{font:normal clamp(44px,5.5vw,76px)/1.02 Georgia,serif;letter-spacing:-.055em;margin:0 0 20px}p{margin:0 0 24px}
+label{display:block;font-size:14px;font-weight:650;margin:24px 0 7px}input,select,button{font:inherit;max-width:100%}
+input::file-selector-button,button,select{padding:9px 13px;border:1px solid #bcc4b8;border-radius:5px;background:#fff;color:inherit}
+input::file-selector-button,button{cursor:pointer}button{margin-top:20px;background:#274a3b;color:white;border-color:#274a3b}
+button:disabled{opacity:.55;cursor:wait}figure{margin:0}figure img{width:100%;max-height:65vh;object-fit:contain;display:block}
+.paper{background:#eae6da;padding:20px;border-radius:5px}figcaption{margin:12px 0 6px;font-weight:600;overflow-wrap:anywhere}
+nav{display:flex;gap:6px 20px;flex-wrap:wrap}a{color:#215b44;text-underline-offset:3px}small{display:block;color:#536356;margin-top:12px}
+#status{margin-top:14px} @media(max-width:720px){main{grid-template-columns:1fr;margin:32px auto;gap:26px;padding:0 20px}}
+[hidden]{display:none!important}
+#editor{min-width:0}#editor h2{font:normal 28px/1.2 Georgia,serif;margin:0 0 12px}
+.mat{padding:16px;background:#eae6da;border-radius:5px}
+#stage{position:relative;overflow:hidden;background:white;aspect-ratio:var(--ratio);width:min(100%,calc(58vh * var(--ratio)));margin:auto;user-select:none}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#frame{position:absolute;touch-action:none;cursor:move;box-shadow:0 0 0 1600px #17251fcc,inset 0 0 0 1px white;outline:1px solid #27372f}
+#frame:focus-visible{outline:3px solid #195dce;outline-offset:-3px}
+#frame::before,#frame::after{content:"";position:absolute;inset:0 33.333%;border-inline:1px solid #ffffffb8;pointer-events:none}
+#frame::after{inset:33.333% 0;border-inline:0;border-block:1px solid #ffffffb8}
+.handle{position:absolute;width:min(24px,32%);height:min(24px,32%);border:solid white;border-width:4px 0 0 4px;filter:drop-shadow(0 0 1px #27372f)}
+[data-corner="nw"]{top:0;left:0;cursor:nwse-resize}[data-corner="ne"]{top:0;right:0;transform:rotate(90deg);cursor:nesw-resize}
+[data-corner="se"]{bottom:0;right:0;transform:rotate(180deg);cursor:nwse-resize}[data-corner="sw"]{bottom:0;left:0;transform:rotate(270deg);cursor:nesw-resize}
+.zoom{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}.zoom label,.zoom button{margin:0}
+.zoom input{min-width:80px;flex:1;accent-color:#274a3b}.secondary{background:white;color:#274a3b;border-color:#bcc4b8}
+</style>
+<main>
+ <section>
+  <h1>Paint by numbers</h1>
+  <p>Turn a photo into a numbered canvas and a colour sheet for your paint shop.</p>
+  <form id="form">
+   <label for="photo">Photo</label><input id="photo" type="file" accept="image/*" required>
+   <label for="size">Paper or canvas size</label>
+   <select id="size">
+    <optgroup label="Paper">
+     <option value="148,210">A5 · 148 × 210 mm</option><option value="210,297" selected>A4 · 210 × 297 mm</option>
+     <option value="297,420">A3 · 297 × 420 mm</option><option value="420,594">A2 · 420 × 594 mm</option>
+    </optgroup>
+    <optgroup label="Canvas"><option value="200,300">20 × 30 cm</option><option value="300,400">30 × 40 cm</option><option value="400,500">40 × 50 cm</option></optgroup>
+   </select>
+   <label for="orientation">Orientation</label>
+   <select id="orientation"><option value="auto">Match photo</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+  </form>
+  <p id="status" role="status"></p>
+ </section>
+ <section id="editor" hidden>
+  <h2>Frame your painting</h2>
+  <div class="mat"><div id="stage">
+   <div id="sourcePhoto"></div>
+   <div id="frame" tabindex="0" role="group" aria-label="Crop frame" aria-describedby="frameHint">
+    <span class="handle" data-corner="nw"></span><span class="handle" data-corner="ne"></span>
+    <span class="handle" data-corner="sw"></span><span class="handle" data-corner="se"></span>
+   </div>
+  </div></div>
+  <small id="frameHint">Drag a corner to crop. Drag inside the grid or use the arrow keys to move it.</small>
+  <div class="zoom"><label for="zoom">Zoom</label><input id="zoom" form="form" type="range" min="1" max="8" step="0.01" value="1">
+   <button id="fit" class="secondary" type="button" form="form">Fit whole photo</button></div>
+  <button id="generate" type="submit" form="form">Make painting</button>
+ </section>
+ <figure id="result" hidden>
+  <div class="paper"><img id="reference" alt="Finished painting preview"></div>
+  <figcaption id="caption"></figcaption>
+  <nav aria-label="Painting downloads">
+   <a id="outline" download>Numbered canvas</a>
+   <a id="colours" download>Paint sheet</a>
+   <a id="picture" download>Colour reference</a>
+   <a id="faces" hidden download>Enlarged face guide</a>
+  </nav>
+  <small>Print the numbered PDF at actual size. The paint sheet and guides fit A4.</small>
+  <button id="edit" class="secondary" type="button" hidden>Adjust crop</button>
+ </figure>
+</main>
+<script src="painting.js"></script>
+<script src="vendor/pico/pico.js"></script>
+<script src="vendor/pico/facefinder.js"></script>
+<script src="print-kit.js"></script>
+<script src="framing.js"></script>
+<script src="crop-editor.js"></script>
+<script src="studio.js"></script>
+</html>
