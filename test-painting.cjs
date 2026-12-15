@@ -1,7 +1,23 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {makePainting,refineFaces} = require('./painting.js');
-const {canvasPdf,paintSheet} = require('./print-kit.js');
+const {canvasPdf,paintSheet,paintRequest} = require('./print-kit.js');
+
+test('shop and AI requests use the numbered paints and omit photo details', async () => {
+  const p={pageW:297,pageH:210,mmX:.5,mmY:.4,counts:[1500,750],palette:[[1,20,255],[90,8,2]],
+    regions:[],name:'personal.jpg',faces:[{x:12345}]};
+  const pdf=await paintSheet(p).text();
+  for(const target of ['shop','ai']) {
+    const text=paintRequest(p,target);
+    assert.match(text,/297 x 210 mm/);
+    assert.match(text,/1\. #0114FF .*1, 20, 255 .*3\.0 cm²/);
+    assert.match(text,/2\. #5A0802 .*90, 8, 2 .*1\.5 cm²/);
+    assert.doesNotMatch(text,/personal|12345/);
+    assert.match(text,target==='ai' ? /location/ : /price/);
+  }
+  assert.match(pdf,/#0114FF/);
+  assert.match(pdf,/artist acrylics/);
+});
 
 function sample(width, height, pixel) {
   const rgb = new Uint8ClampedArray(width * height * 4);
